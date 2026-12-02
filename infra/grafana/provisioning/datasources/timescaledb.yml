@@ -1,0 +1,25 @@
+# Configuración base, siempre igual
+apiVersion: 1
+
+datasources:
+  # Lista de conexiones
+  # name, nombre que se visualizara en la web
+  - name: TimescaleDB
+  # Misma conexion para TimescaleDB que PostgreSQL
+    type: postgres
+  # uid: identificador que se usara en los dashboards
+    uid: timescaledb
+  # dirección con puerto
+    url: timescaledb:5432
+    user: ${POSTGRES_USER}
+  # Conexión por defecto
+    isDefault: true
+  # Ajustes base de datos, version, base a la que conecta, con o sin cifrado (SSLmode), timescaledb : 1 para activar funciones series temporales
+    jsonData:
+      database: ${POSTGRES_DB}
+      sslmode: disable
+      postgresVersion: 1700
+      timescaledb: true
+  # Contraseña y seguridad
+    secureJsonData:
+      password: ${POSTGRES_PASSWORD}
