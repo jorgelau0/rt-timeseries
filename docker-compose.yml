@@ -1,0 +1,22 @@
+# Nombre de proyeco, prefijo para docker
+name: rt-timeseries
+
+# Lista de servicios, donde se alojan todos los contenedores
+services:
+  # Servicio mosquitto para conexión por MQTT y configuración
+  mosquitto:
+    # Nombre de la plantilla/imagen y versión (revisar esto ultimo de versiones)
+    image: eclipse-mosquitto:2
+    # Configuración de reinicio, unless-stopped, deja pararlo a mano, lo inicia si se cae o al reiniciar el PC,
+    # Configuración de reinicio, always, lo levanta siempre, aunque lo pare manualmente, si se reinicia PC o se cae tambien
+    restart: unless-stopped
+    # Puerto para acceder, "IP_PC + Puerto_PC + Puerto_container"
+    ports:
+      - "127.0.0.1:1883:1883"
+    # 
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-data:/mosquitto/data
+
+volumes:
+  mosquitto-data:
