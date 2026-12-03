@@ -7,7 +7,6 @@ import math
 from dataclasses import dataclass
 
 BAR_PER_M_WATER = 0.0981  # pressure of a 1 m water column, in bar
-VALVE_CLOSED_BELOW = 0.005  # below 0.5 % opening the valve is considered shut
 
 
 @dataclass
@@ -32,7 +31,7 @@ class PlantState:
     """Values that change from one cycle to the next."""
 
     mass_kg: float = 600.0  # 60 % level
-    valve_pos: float = 0.59  # real FCV-100 position, 0..1
+    valve_pos: float = 0.61  # real FCV-100 position, 0..1 (about 700 kg/h at 2 bar)
     pump_speed: float = 0.70  # real P-101 speed, 0..1
 
 
@@ -51,11 +50,14 @@ def clamp(value: float, low: float, high: float) -> float:
 
 
 def first_order(current: float, target: float, tau_s: float, dt: float) -> float:
-    """First-order lag (like a PT1 block): move a fraction of the way to target."""
+    """First-order lag (PT1) with exact discretisation.
+
+    alpha = 1 - exp(-dt / tau) is the exact solution of the PT1 over one step:
+    it never overshoots, whatever the value of dt.
+    """
     if tau_s <= 0.0:
         return target
-    # min(..., 1.0) avoids overshooting when dt is large (accelerated simulation)
-    alpha = min(dt / tau_s, 1.0)
+    alpha = 1.0 - math.exp(-dt / tau_s)
     return current + (target - current) * alpha
 
 
@@ -69,11 +71,21 @@ def height_m(mass_kg: float, params: PlantParams) -> float:
     return mass_kg / (params.rho * params.tank_area_m2)
 
 
+def valve_characteristic(x: float, rangeability: float) -> float:
+    """Modified equal-percentage characteristic: 0 when shut, 1 when fully open.
+
+    f(x) = (R**x - 1) / (R - 1). Behaves like equal-percentage over most of the
+    stroke but reaches exactly 0 at x = 0, so closing the valve has no jump.
+    """
+    x = clamp(x, 0.0, 1.0)
+    return (rangeability**x - 1.0) / (rangeability - 1.0)
+
+
 def inlet_flow_kgh(valve_pos: float, supply_bar: float, params: PlantParams) -> float:
     """Inlet flow through FCV-100 using the liquid valve equation."""
-    if valve_pos < VALVE_CLOSED_BELOW or supply_bar <= 0.0:
+    if valve_pos <= 0.0 or supply_bar <= 0.0:
         return 0.0
-    characteristic = params.valve_rangeability ** (valve_pos - 1.0)
+    characteristic = valve_characteristic(valve_pos, params.valve_rangeability)
     flow_m3h = params.valve_kv * characteristic * math.sqrt(supply_bar)  # SG = 1
     return flow_m3h * params.rho  # m3/h → kg/h
 
