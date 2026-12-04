@@ -51,8 +51,8 @@ Q [m³/h] = Kv · f(x) · √(ΔP [bar] / SG)
 
 - ΔP ≈ presión de alimentación (depósito a atmosférica, entrada por arriba)
 - SG = 1 (agua)
-- Característica isoporcentual: `f(x) = 50^(x−1)`, con x = apertura de 0 a 1 (ganancia no lineal)
-- **Kv = 2,5 m³/h** → a 2 bar, el punto de trabajo de 700 kg/h queda en ~59 % de apertura
+- Característica isoporcentual: `f(x) = (50^x − 1) / 49`, con x = apertura de 0 a 1 (ganancia no lineal)
+- **Kv = 2,5 m³/h** → a 2 bar, el punto de trabajo de 700 kg/h queda en ~61 % de apertura
 - Actuador: retardo de primer orden, τ ≈ 3 s (más adelante: stiction)
 
 Perfil de la presión de alimentación PT-100:
